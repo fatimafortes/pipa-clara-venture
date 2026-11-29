@@ -31,3 +31,24 @@ describe("buildProgressMessage", () => {
     expect(buildProgressMessage({ shares: all })).toContain("6 de 6 ya dieron su parte. Ya estamos todos: se pide la pipa.");
   });
 });
+
+describe("buildProgressMessage, ordered anyway (Week 16 F1)", () => {
+  const pending = shares.map((s, i) => ({ ...s, state: (i === 3 ? "pending" : "received") as ShareState }));
+
+  it("says the pipa was ordered and how many are missing", () => {
+    expect(buildProgressMessage({ shares: pending, orderedAnyway: true })).toBe(
+      "Vecinos: ya se pidió la pipa para no quedarnos sin agua. 5 de 6 ya dieron su parte; falta 1 por pagarla.",
+    );
+  });
+
+  it("still counts only: never a label or an amount", () => {
+    const text = buildProgressMessage({ shares: pending, orderedAnyway: true });
+    for (const label of labels) expect(text).not.toContain(label);
+    expect(text).not.toMatch(/\$/);
+  });
+
+  it("at 100% it's the normal message", () => {
+    const all = shares.map((s) => ({ ...s, state: "received" as ShareState }));
+    expect(buildProgressMessage({ shares: all, orderedAnyway: true })).toContain("Ya estamos todos");
+  });
+});

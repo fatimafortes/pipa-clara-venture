@@ -7,6 +7,9 @@ import {
   isReady,
   missingCount,
   readyButtonLabel,
+  canOrder,
+  coveredMxn,
+  owedText,
   type CollectionShare,
 } from "./collection";
 import { splitShares } from "./shares";
@@ -92,5 +95,43 @@ describe("differencePerHousehold", () => {
   it("is zero when she paid the full price", () => {
     const collected = collectionShares(1_500, 10, labels(3));
     expect(sum(differencePerHousehold(collected, collected))).toBe(0);
+  });
+});
+
+describe("Week 16 F1: Pedir de todos modos", () => {
+  const six = collectionShares(1_500, 10, labels(6));
+  const fiveOfSix = withStates(six, ["received", "received", "received", "pending", "received", "received"]);
+
+  it("reproduced failure: at 5 of 6 the 100% rule alone can't order", () => {
+    expect(isReady(fiveOfSix)).toBe(false);
+    expect(canOrder(fiveOfSix, null)).toBe(false);
+  });
+
+  it("she can order anyway once she chose it", () => {
+    expect(canOrder(fiveOfSix, "2026-11-29T18:00:00Z")).toBe(true);
+  });
+
+  it("100% still works without choosing anything", () => {
+    expect(canOrder(withStates(six, Array(6).fill("received")), null)).toBe(true);
+  });
+
+  it("never with no households", () => {
+    expect(canOrder([], "2026-11-29T18:00:00Z")).toBe(false);
+  });
+
+  it("she covers exactly the shares not received, and a promise counts as covered by her", () => {
+    expect(coveredMxn(fiveOfSix)).toBe(six[3].amountMxn);
+    const promised = withStates(six, ["received", "promised", "pending", "received", "received", "received"]);
+    expect(coveredMxn(promised)).toBe(six[1].amountMxn + six[2].amountMxn);
+    expect(coveredMxn(withStates(six, Array(6).fill("received")))).toBe(0);
+  });
+
+  it("covered + collected is the whole pipa: no peso lost or invented", () => {
+    expect(coveredMxn(fiveOfSix) + collectedMxn(fiveOfSix)).toBe(1_510);
+  });
+
+  it("owed text in plain Spanish", () => {
+    expect(owedText(1)).toBe("Te debe 1 casa");
+    expect(owedText(3)).toBe("Te deben 3 casas");
   });
 });

@@ -47,6 +47,23 @@ export function isReady(shares: Pick<CollectionShare, "state">[]): boolean {
   return shares.length > 0 && missingCount(shares) === 0;
 }
 
+// Week 16 fix F1, "Pedir de todos modos": the pipa may be ordered at 100% (the default) or
+// when SHE chose to order before that (orderedAnywayAt set). The app never chooses for her.
+export function canOrder(shares: Pick<CollectionShare, "state">[], orderedAnywayAt: string | null): boolean {
+  return shares.length > 0 && (isReady(shares) || orderedAnywayAt !== null);
+}
+
+// What she covers from her own pocket if she orders now: every share not received yet.
+// A promise is not money, so a promised share counts as covered by her.
+export function coveredMxn(shares: Pick<CollectionShare, "state" | "amountMxn">[]): number {
+  return shares.filter((s) => s.state !== "received").reduce((sum, s) => sum + s.amountMxn, 0);
+}
+
+// "Te debe 1 casa" / "Te deben 2 casas"
+export function owedText(count: number): string {
+  return count === 1 ? "Te debe 1 casa" : `Te deben ${count} casas`;
+}
+
 export function collectedMxn(shares: CollectionShare[]): number {
   return shares.filter((s) => s.state === "received").reduce((sum, s) => sum + s.amountMxn, 0);
 }

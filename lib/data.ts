@@ -198,12 +198,14 @@ export type CollectionDetail = {
   fee_mxn: number;
   agreed_date: string | null;
   created_at: string;
+  // Week 16 F1: when she chose to order before 100% ("Pedir de todos modos"); null = 100% rule
+  ordered_anyway_at: string | null;
   shares: CollectionShareRow[];
   // The delivery registered from it; null while collecting / ready
   deliveryId: string | null;
 };
 
-const COLLECTION_COLUMNS = `id, cistern_id, price_mxn, fee_mxn, agreed_date, created_at, ${TABLES.collectionShares}(id, household_label, amount_mxn, state, promised_for), ${TABLES.deliveries}(id)`;
+const COLLECTION_COLUMNS = `id, cistern_id, price_mxn, fee_mxn, agreed_date, created_at, ordered_anyway_at, ${TABLES.collectionShares}(id, household_label, amount_mxn, state, promised_for), ${TABLES.deliveries}(id)`;
 
 type RawCollection = Omit<CollectionDetail, "shares" | "deliveryId"> & Record<string, unknown>;
 
