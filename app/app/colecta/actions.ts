@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { collectionShares } from "@/lib/collection";
+import { collectionShares, isReady } from "@/lib/collection";
 import { getCistern, getCollection, getCollections, requireUser } from "@/lib/data";
 import { TABLES } from "@/lib/supabase/names";
 import { validateCollection, validateShareState, type FieldErrors } from "@/lib/validation";
@@ -111,4 +111,35 @@ export async function deleteCollection(formData: FormData) {
   }
   console.info("[deleteCollection]", collectionId);
   redirect("/app");
+}
+
+// Week 16 fix F1, "Pedir de todos modos": she chooses to order before 100% and covers the gap.
+// Only the collection id comes from the browser; what she covers is recomputed on the server.
+// The database also checks it (pc_deliveries_collection_insert accepts ordered_anyway_at).
+export async function orderCollectionAnyway(formData: FormData) {
+  const { supabase } = await requireUser();
+  const collectionId = String(formData.get("collectionId") ?? "");
+  if (!isUuid(collectionId)) redirect("/app");
+
+  const found = await getCollection(collectionId);
+  if (!found) redirect("/app");
+  const { collection } = found;
+  if (collection.deliveryId) redirect(`/app/pipa/${collection.deliveryId}`);
+  // At 100% there is nothing to cover: the normal path
+  if (isReady(collection.shares)) redirect(`/app/pipa/nueva?colecta=${collectionId}`);
+
+  if (!collection.ordered_anyway_at) {
+    const { data, error } = await supabase
+      .from(TABLES.collections)
+      .update({ ordered_anyway_at: new Date().toISOString() })
+      .eq("id", collectionId)
+      .select("id")
+      .maybeSingle();
+    if (error || !data) {
+      console.error("[orderCollectionAnyway] failed:", error?.code ?? "no row", error?.message);
+      redirect(`/app/colecta/${collectionId}?error=pedir`);
+    }
+    console.info("[orderCollectionAnyway]", collectionId);
+  }
+  redirect(`/app/pipa/nueva?colecta=${collectionId}`);
 }

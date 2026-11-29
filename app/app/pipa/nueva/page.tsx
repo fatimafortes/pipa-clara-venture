@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Link from "next/link";
-import { isReady } from "@/lib/collection";
+import { canOrder } from "@/lib/collection";
 import { getCistern, getCollection, getDeliveries, requireUser } from "@/lib/data";
 import { DeliveryForm } from "./DeliveryForm";
 
@@ -32,7 +32,7 @@ async function NewDelivery({ collectionId }: { collectionId: string | null }) {
     if (!found || found.collection.cistern_id !== cistern.id) redirect("/app");
     const { collection } = found;
     if (collection.deliveryId) redirect(`/app/pipa/${collection.deliveryId}`);
-    if (!isReady(collection.shares)) {
+    if (!canOrder(collection.shares, collection.ordered_anyway_at)) {
       return (
         <div className="space-y-4">
           <h1 className="text-3xl font-bold">Todavía no</h1>

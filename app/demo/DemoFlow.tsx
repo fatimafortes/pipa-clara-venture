@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CollectionProgress, NEVER_HOLDS_MONEY, NotReadyButton, shareStateText } from "@/components/CollectionProgress";
 import { ExampleBadge } from "@/components/ExampleBadge";
-import { isReady, type CollectionShare } from "@/lib/collection";
+import { coveredMxn, isReady, missingCount, owedText, type CollectionShare } from "@/lib/collection";
 import { DEMO, demoStartShares, demoSummary, demoVerdict } from "@/lib/demo";
 import { formatLiters, formatLitersWord, formatMxn, formatTime } from "@/lib/format";
 import { buildProgressMessage } from "@/lib/progress";
@@ -18,6 +18,11 @@ const secondary = "block w-full rounded-xl border-2 border-teal bg-white px-6 py
 export function DemoFlow() {
   const [step, setStep] = useState(0);
   const [shares, setShares] = useState<CollectionShare[]>(demoStartShares);
+  // Week 16 F1: "Pedir de todos modos" (her choice, never the app's)
+  const [confirming, setConfirming] = useState(false);
+  const [orderedAnyway, setOrderedAnyway] = useState(false);
+  const covered = coveredMxn(shares);
+  const owed = missingCount(shares);
   const { result, note } = demoVerdict();
 
   const toggle = (label: string) =>
@@ -34,6 +39,8 @@ export function DemoFlow() {
   };
   const restart = () => {
     setShares(demoStartShares());
+    setConfirming(false);
+    setOrderedAnyway(false);
     go(0);
   };
 
@@ -89,11 +96,51 @@ export function DemoFlow() {
             </ul>
           </section>
           {isReady(shares) ? (
-            <button type="button" onClick={() => go(1)} className={primary}>
+            <button
+              type="button"
+              onClick={() => {
+                setOrderedAnyway(false);
+                go(1);
+              }}
+              className={primary}
+            >
               Listo para pedir
             </button>
           ) : (
-            <NotReadyButton states={shares.map((s) => s.state)} />
+            <>
+              <NotReadyButton states={shares.map((s) => s.state)} />
+              {!confirming ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirming(true)}
+                  className="block w-full rounded-xl border-2 border-amber bg-white px-6 py-4 text-center text-lg font-semibold text-amber"
+                >
+                  Pedir de todos modos
+                </button>
+              ) : (
+                <div className="space-y-3 rounded-2xl border-2 border-amber bg-amber-soft p-5">
+                  <p className="text-xl font-bold">Tú pones lo que falta: {formatMxn(covered)}</p>
+                  <p className="text-lg">
+                    {owedText(owed)}. Solo tú ves quién. Cuando te pague, lo marcas en la pipa.
+                  </p>
+                  <p className="text-base text-muted">Es tu decisión. Si prefieres, esperen a que todos den su parte.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOrderedAnyway(true);
+                      setConfirming(false);
+                      go(1);
+                    }}
+                    className={primary}
+                  >
+                    Sí, pedir ahora
+                  </button>
+                  <button type="button" onClick={() => setConfirming(false)} className={secondary}>
+                    Mejor esperar
+                  </button>
+                </div>
+              )}
+            </>
           )}
           <section className="space-y-2 rounded-2xl border border-line bg-white p-5">
             <h2 className="text-lg font-bold">Avance que le mandas al grupo por WhatsApp</h2>
@@ -108,7 +155,21 @@ export function DemoFlow() {
 
       {step === 1 && (
         <>
-          <h1 className="text-3xl font-bold">Listo para pedir</h1>
+          <h1 className="text-3xl font-bold">{orderedAnyway ? "Pides sin juntar todo" : "Listo para pedir"}</h1>
+          {orderedAnyway ? (
+            <section className="space-y-3 rounded-2xl border-2 border-amber bg-white p-5 text-lg">
+              <p className="text-xl font-bold">
+                {DEMO.labels.length - owed} de {DEMO.labels.length} ya dieron su parte.
+              </p>
+              <p>
+                Tú pones lo que falta: {formatMxn(covered)}. {owedText(owed)}: cuando te pague, lo marcas en la pipa.
+              </p>
+              <p className="whitespace-pre-wrap rounded-xl bg-page p-4 text-base">
+                {buildProgressMessage({ shares, orderedAnyway: true })}
+              </p>
+              <p className="text-base text-muted">Al grupo le llega solo cuántos, nunca quién.</p>
+            </section>
+          ) : (
           <section className="space-y-3 rounded-2xl border-2 border-teal bg-white p-5 text-lg">
             <p className="text-xl font-bold text-teal">
               {DEMO.labels.length} de {DEMO.labels.length} ya dieron su parte.
@@ -119,10 +180,18 @@ export function DemoFlow() {
             </p>
             <p className="text-base text-muted">Por ahora no cobramos la cuota de $10. Si ya la juntaste, déjala para la siguiente pipa.</p>
           </section>
+          )}
           <button type="button" onClick={() => go(2)} className={primary}>
             Llegó la pipa: medir
           </button>
-          <button type="button" onClick={() => go(0)} className={secondary}>
+          <button
+            type="button"
+            onClick={() => {
+              setOrderedAnyway(false);
+              go(0);
+            }}
+            className={secondary}
+          >
             ← Volver
           </button>
         </>

@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isReady } from "@/lib/collection";
+import { canOrder } from "@/lib/collection";
 import { getCistern, getCollection, getDelivery, requireUser, type CollectionDetail } from "@/lib/data";
 import { defaultFeePerHousehold } from "@/lib/pricing";
 import { logEvent } from "@/lib/events";
@@ -54,7 +54,7 @@ export async function createDelivery(
     if (!found || found.collection.cistern_id !== cistern.id) redirect("/app");
     collection = found.collection;
     if (collection.deliveryId) redirect(`/app/pipa/${collection.deliveryId}`);
-    if (!isReady(collection.shares)) redirect(`/app/colecta/${collection.id}`);
+    if (!canOrder(collection.shares, collection.ordered_anyway_at)) redirect(`/app/colecta/${collection.id}`);
     values.priceMxn = String(collection.price_mxn);
     // Kept for older screens; fee_total_mxn below is the real fee for this pipa
     values.feeMxn = String(defaultFeePerHousehold(cistern.households_count));
@@ -148,12 +148,13 @@ export async function createDelivery(
 
   const total = input.priceMxn + input.feeMxn * cistern.households_count;
   const shares = collection
-    ? // Already collected: same amounts, already paid, so nobody is asked twice
+    ? // Same amounts. Collected shares are already paid, so nobody is asked twice; if she
+      // ordered anyway (Week 16 F1), the rest start unpaid: that's who still owes her.
       collection.shares.map((s) => ({
         delivery_id: delivery.id,
         household_label: s.household_label,
         amount_mxn: s.amount_mxn,
-        paid: true,
+        paid: s.state === "received",
       }))
     : splitShares(total, cistern.households_count).map((amount, i) => ({
         delivery_id: delivery.id,

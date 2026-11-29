@@ -87,11 +87,14 @@ async function DeliveryVerdict({ id, paymentError }: { id: string; paymentError:
   const difference =
     collected && paidToDriver < delivery.price_mxn
       ? differencePerHousehold(
-          collected.shares.map((s) => ({ label: s.household_label, amountMxn: s.amount_mxn })),
+          // Only what was actually received counts as given (Week 16 F1: ordered anyway)
+          collected.shares.map((s) => ({ label: s.household_label, amountMxn: s.state === "received" ? s.amount_mxn : 0 })),
           shares.map((s) => ({ label: s.household_label, amountMxn: s.amount_mxn })),
         )
       : null;
   const differenceTotal = difference?.reduce((sum, d) => sum + d.amountMxn, 0) ?? 0;
+  // Week 16 F1: what households still owe her when she ordered before 100%
+  const owedMxn = shares.filter((s) => !s.paid).reduce((sum, s) => sum + s.amount_mxn, 0);
 
   // No household labels: the summary function doesn't even receive them
   const summary = buildSummary({
@@ -206,8 +209,16 @@ async function DeliveryVerdict({ id, paymentError }: { id: string; paymentError:
           {delivery.fee_total_mxn === null ? ` (${shares.length} × ${formatMxn(delivery.fee_mxn)})` : ""} ={" "}
           {formatMxn(paidToDriver + fee)}, en partes iguales.
         </p>
-        {collected && (
+        {collected && !collected.ordered_anyway_at && (
           <p className="text-base text-muted">Se juntó antes de pedir: las partes ya estaban cobradas.</p>
+        )}
+        {collected?.ordered_anyway_at && (
+          <p className="rounded-xl bg-amber-soft px-4 py-3 text-lg text-amber">
+            Pediste sin juntar todo.{" "}
+            {owedMxn > 0
+              ? `Te deben ${formatMxn(owedMxn)}. Márcalo abajo cuando te paguen.`
+              : "Ya te pagaron todo."}
+          </p>
         )}
       </section>
 

@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CollectionProgress, NEVER_HOLDS_MONEY, NotReadyButton, shareStateText } from "@/components/CollectionProgress";
 import { SubmitButton } from "@/components/SubmitButton";
-import { collectionStatus } from "@/lib/collection";
+import { collectionStatus, coveredMxn, missingCount, owedText } from "@/lib/collection";
 import { getCollection, type CollectionShareRow } from "@/lib/data";
 import { formatMxn } from "@/lib/format";
 import { buildProgressMessage } from "@/lib/progress";
 import { whatsappLink } from "@/lib/summary";
-import { deleteCollection, setCollectionShare } from "../actions";
+import { deleteCollection, orderCollectionAnyway, setCollectionShare } from "../actions";
 
 export const metadata: Metadata = {
   title: "Juntando para la pipa",
@@ -19,28 +19,40 @@ const errorText: Record<string, string> = {
   parte: "No se pudo guardar. Intenta otra vez.",
   fecha: "Elige la fecha que prometió y vuelve a tocar \"Promete\".",
   cancelar: "No se pudo cancelar la colecta. Intenta otra vez.",
+  pedir: "No se pudo guardar que la pides así. Intenta otra vez.",
 };
 
 export default function CollectionPage({ params, searchParams }: PageProps<"/app/colecta/[id]">) {
   return (
     <Suspense fallback={<p className="text-lg text-muted">Cargando…</p>}>
       {Promise.all([params, searchParams]).then(([{ id }, query]) => (
-        <Collection id={id} error={typeof query.error === "string" ? (errorText[query.error] ?? null) : null} />
+        <Collection
+          id={id}
+          error={typeof query.error === "string" ? (errorText[query.error] ?? null) : null}
+          confirming={query.confirmar === "1"}
+        />
       ))}
     </Suspense>
   );
 }
 
-async function Collection({ id, error }: { id: string; error: string | null }) {
+async function Collection({ id, error, confirming }: { id: string; error: string | null; confirming: boolean }) {
   const found = await getCollection(id);
   if (!found) notFound();
   const { collection, cistern } = found;
   const { shares } = collection;
   const states = shares.map((s) => s.state);
   const status = collectionStatus(shares, collection.deliveryId);
-  const message = buildProgressMessage({ shares, agreedDate: collection.agreed_date });
+  const orderedAnyway = collection.ordered_anyway_at !== null;
+  const message = buildProgressMessage({ shares, agreedDate: collection.agreed_date, orderedAnyway });
+  // Week 16 F1: what she covers if she orders now, recomputed from the shares (never from the browser)
+  const covered = coveredMxn(shares.map((s) => ({ state: s.state, amountMxn: s.amount_mxn })));
+  const owedCount = missingCount(shares);
 
-  const title = { collecting: "Juntando para la pipa", ready: "Listo para pedir", ordered: "Ya se pidió la pipa" }[status];
+  const title =
+    status === "collecting" && orderedAnyway
+      ? "Pides sin juntar todo"
+      : { collecting: "Juntando para la pipa", ready: "Listo para pedir", ordered: "Ya se pidió la pipa" }[status];
 
   return (
     <div className="space-y-5">
@@ -68,7 +80,50 @@ async function Collection({ id, error }: { id: string; error: string | null }) {
         agreedDate={collection.agreed_date}
       />
 
-      {status === "collecting" && <NotReadyButton states={states} />}
+      {status === "collecting" && !orderedAnyway && <NotReadyButton states={states} />}
+      {status === "collecting" && !orderedAnyway && !confirming && (
+        <Link
+          href={`/app/colecta/${collection.id}?confirmar=1`}
+          className="block rounded-xl border-2 border-amber bg-white px-6 py-4 text-center text-lg font-semibold text-amber"
+        >
+          Pedir de todos modos
+        </Link>
+      )}
+      {status === "collecting" && !orderedAnyway && confirming && (
+        <div className="space-y-3 rounded-2xl border-2 border-amber bg-amber-soft p-5">
+          <p className="text-xl font-bold">Tú pones lo que falta: {formatMxn(covered)}</p>
+          <p className="text-lg">
+            {owedText(owedCount)}. Solo tú ves quién. Cuando te pague, lo marcas en la pipa.
+          </p>
+          <p className="text-base text-muted">Es tu decisión. Si prefieres, esperen a que todos den su parte.</p>
+          <form action={orderCollectionAnyway}>
+            <input type="hidden" name="collectionId" value={collection.id} />
+            <SubmitButton className="w-full rounded-xl bg-teal px-6 py-4 text-lg font-semibold text-white hover:bg-teal-dark">
+              Sí, pedir ahora
+            </SubmitButton>
+          </form>
+          <Link
+            href={`/app/colecta/${collection.id}`}
+            className="block rounded-xl border-2 border-line bg-white px-6 py-3 text-center text-lg font-semibold text-muted"
+          >
+            Mejor esperar
+          </Link>
+        </div>
+      )}
+      {status === "collecting" && orderedAnyway && (
+        <div className="space-y-3 rounded-2xl border-2 border-amber bg-white p-5">
+          <p className="text-xl font-bold">Decidiste pedir la pipa sin juntar todo.</p>
+          <p className="text-lg">
+            Tú pones lo que falta: {formatMxn(covered)}. {owedText(owedCount)}.
+          </p>
+          <Link
+            href={`/app/pipa/nueva?colecta=${collection.id}`}
+            className="block rounded-xl bg-teal px-6 py-4 text-center text-lg font-semibold text-white hover:bg-teal-dark"
+          >
+            Registrar la pipa
+          </Link>
+        </div>
+      )}
       {status === "ready" && (
         <div className="space-y-3 rounded-2xl border-2 border-teal bg-white p-5">
           <p className="text-xl font-bold text-teal">Ya juntaron todos. Ya puedes pedir la pipa.</p>
