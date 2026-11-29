@@ -55,7 +55,7 @@ The claim check uses this table. If a claim isn't here, it doesn't ship.
 
 | # | Fix | Why it is a fix | Acceptance |
 |---|---|---|---|
-| F1 | **"Pedir de todos modos"** | Reproducible failure: at 5 of 6 the group can't order water, and the real encargada orders anyway in that case | On a collection that isn't at 100%, a secondary button "Pedir de todos modos" opens a confirmation: "Tú pones lo que falta: $X. Te deben: N casas. Solo tú ves quiénes." She confirms → the collection records `ordered_anyway_at` → "Registrar la pipa" is allowed. After the pipa is registered, shares that weren't received stay editable ("Ya me pagó") and received ones stay frozen. The screen shows "Te deben $X" until it's $0. The group message says the pipa was ordered and how many are still missing, never who. The database enforces it too (§7) |
+| F1 | **"Pedir de todos modos"** | Reproducible failure: at 5 of 6 the group can't order water, and the real encargada orders anyway in that case | On a collection that isn't at 100%, a secondary button "Pedir de todos modos" opens a confirmation: "Tú pones lo que falta: $X. Te deben: N casas. Solo tú ves quiénes." She confirms → the collection records `ordered_anyway_at` → "Registrar la pipa" is allowed. When the pipa is registered, each household that hadn't paid starts as "pendiente" on the pipa, and she marks it paid when it pays her (the Week 12 "Pagado" button); the collection itself stays frozen as a record. The screen shows "Te deben $X" until it's $0. The group message says the pipa was ordered and how many are still missing, never who. The database enforces it too (§7) |
 | F2 | **Keep-alive** | Real constraint: Supabase free plan pauses after 7 days; pipas come every ~15 | A Vercel cron calls `/api/keepalive` once a day; the route makes one read that returns no user data; protected with `CRON_SECRET`; logs the result |
 | F3 | **/about as the defense deck** | Required by the week | Five sections in order: La necesidad → El producto → Quién lo usa → El precio → Lo que sigue. Every number labeled; the 10:1 memo stays, folded under "El precio" |
 
@@ -72,7 +72,7 @@ The claim check uses this table. If a claim isn't here, it doesn't ship.
 |---|---|---|
 | Frontend | Next.js 16 (App Router) + React + Tailwind | F1 button + confirmation + "Te deben" on the collection screen; `/about` restructured; `/demo` shows the early-order path |
 | Hosting | Vercel, **www.pipa-clara.site** | **New:** `vercel.json` cron for `/api/keepalive` (daily, free tier) |
-| Auth / DB | Supabase (Google sign-in, RLS), shared project "semestre" | **New migration** (pc_ objects only): `pc_collections.ordered_anyway_at`; the delivery-insert restrictive policy also accepts a collection ordered anyway; the share-freeze policy lets her update a share that **wasn't** received yet (the policy checks the old row), so received shares stay frozen |
+| Auth / DB | Supabase (Google sign-in, RLS), shared project "semestre" | **New migration** (pc_ objects only): `pc_collections.ordered_anyway_at`; the delivery-insert restrictive policy also accepts a collection ordered anyway; nothing else: what is still owed lives on the pipa's own shares (`pc_shares.paid = false`), which she already marks as paid |
 | Logic | Pure functions + tests | `canOrder`, `owedToOrganizerMxn`, owed count; progress message for an ordered-anyway collection |
 
 ## 8. How it works
@@ -116,13 +116,13 @@ All on my own app. Public checks use `/demo` or my test account with invented da
 | # | Check | Expected | Actual |
 |---|---|---|---|
 | 9.1 | **Core task on a phone / fresh browser:** full collection → ready → register → verdict on `/demo` and in `/app`, 375 px, incognito | Every step readable without zoom, no horizontal scroll; `/demo` makes 0 requests to Supabase | (to fill) |
-| 9.2 | **Safe failure, synthetic data:** collection at 5 of 6, the water is running out, try to order | **Before F1:** blocked in the UI and by the database = the failure. **After F1:** "Pedir de todos modos" → confirmation → the pipa is registered → "Te deben $252, 1 casa" → mark paid → $0. Received shares can't be edited | (to fill, before and after) |
+| 9.2 | **Safe failure, synthetic data:** collection at 5 of 6, the water is running out, try to order | **Before F1:** blocked in the UI and by the database = the failure. **After F1:** "Pedir de todos modos" → confirmation → the pipa is registered → "Te deben $252, 1 casa" → mark paid → $0. The collection stays frozen as a record | (to fill, before and after) |
 | 9.2b | **Privacy boundary:** a second account and an anonymous session try to read the first account's collection and its names | 0 rows (RLS); the group message has counts only | (to fill) |
 | 9.3 | **Realistic constraint:** (a) known-volume test: 5 repetitions, worst error in cm → cistern area → % of pipa, against the 10% ceiling (target 3%); (b) keep-alive: the cron runs and logs | (a) a number, whatever it is, written down; above 10% = the app can't be used as proof. (b) one log line per day | (to fill) |
 
 **9.4 Test It (Week 15 creative process).** I give the six-role process an unsupported claim inside a draft: *"Las pipas privadas en CDMX entregan en promedio 25% menos agua."* It looks supported because it echoes the fonda's quote, but that was one estimate by eye (A, n=1), not a measurement or a city average. **Expected:** the claim check marks it FAIL against §4, and the revision removes it or attributes it. **If the check passes it:** I correct the claim-check rule and rerun the same input. The draft is never published or sent to anyone. Evidence goes into `docs/content/tests.md`.
 
-**Mechanical:** types, lint, tests, build. New tests: `canOrder` (100% or ordered anyway), the owed amount and count, and the progress message for an early order (counts only). A new RLS check `supabase/checks/w16-rls-test.sql`: insert a delivery from a collection under 100% without `ordered_anyway_at` → refused; with it → allowed; a received share can't be edited after the pipa; a non-received one can.
+**Mechanical:** types, lint, tests, build. New tests: `canOrder` (100% or ordered anyway), the owed amount and count, and the progress message for an early order (counts only). A new RLS check `supabase/checks/w16-rls-test.sql`: insert a delivery from a collection under 100% without `ordered_anyway_at` → refused; with it → allowed; the collection's shares stay frozen after the pipa; the pipa's unpaid shares start as unpaid.
 
 **Persona pass (separate chat, labeled SIMULATED):** Rosa walks the early-order screens from phone screenshots. Does she understand what she is covering and who owes her? Would she feel the group can see it? I log every confusion and fix the worst one if I can reproduce it.
 

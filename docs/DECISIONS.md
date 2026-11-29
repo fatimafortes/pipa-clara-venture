@@ -600,3 +600,33 @@ Changed the WhatsApp copy limit from 40 to 60 words during the A1 process: at 40
 
 - A1 sent to the real encargada with the /demo screenshot; her exact words are in `docs/content/tests.md` (Test 1). A1 v2 is in `docs/content/A1/final-v2.md`, approved in `docs/content/approvals.md`.
 - **Week 16 #1: 'Pedir de todos modos'** — let the organizer order before 100% and record how much she covered and who owes her. Evidence: real encargada (A, n=1) + simulated Rosa. Not built in week 15 due to the deadline; the 100% rule stays as an option, not the only path.
+
+## Week 16 — Hardening (2026-11-29)
+
+**Packet first:** `docs/PACKET.md` (Week 16) committed and pushed before any code (`3b617b3`); Week 15 kept as `docs/PACKET-15.md`. After the push, §5/§7/§9 were refined once: the database change is smaller than first written (see below).
+
+**Why "Pedir de todos modos" is a fix, not a feature:** it's the most consequential failure I can reproduce. With synthetic data (collection at 5 of 6, water running out), the app and the database refuse to register the pipa. The real encargada orders anyway in that case and covers the gap (A, n=1, `content/tests.md` Test 1). Team 4 (Week 16) moved adoption to my #1 risk, and a rule that fights how she works is an adoption risk.
+
+**Built (branch `week16-hardening`):**
+- **F1 "Pedir de todos modos":**
+  - Migration `20261129120000_pc_week16_order_anyway.sql` adds `pc_collections.ordered_anyway_at` and recreates the restrictive delivery-insert policy with one extra way in (100% **or** `ordered_anyway_at` set). It touches pc_ objects only.
+  - Collection screen: a secondary amber button opens a confirmation ("Tú pones lo que falta: $X. Te debe 1 casa. Solo tú ves quién."), with "Sí, pedir ahora" / "Mejor esperar". The server recomputes the amount; only the collection id comes from the browser.
+  - When the pipa is registered, households that hadn't paid start **unpaid** on the pipa (before: everything was copied as paid). She marks them with the existing "Pagado" button. The pipa page says "Pediste sin juntar todo. Te deben $X."
+  - The group's WhatsApp message for an early order: "ya se pidió la pipa para no quedarnos sin agua. 5 de 6 ya dieron su parte; falta 1 por pagarla." Counts only.
+  - `/demo` shows the same path with example data.
+- **Smaller than the packet's first draft:** I had planned to let un-received collection shares stay editable after the pipa. Not needed: the pipa already has its own shares with "Pagado", so the collection stays frozen as a record, as in Week 15.
+- **Small bug avoided:** the "paid the pipero less" difference per household counted every collection share as money given. For an early order, only received shares count now.
+- **F2 keep-alive:** `app/api/keepalive/route.ts` + `vercel.json` cron (daily, 12:17 UTC). One anonymous head-count read on `pc_cisterns` (RLS returns no rows). It refuses without `Authorization: Bearer CRON_SECRET`.
+- **F3 `/about` as the defense deck:** 1 La necesidad → 2 El producto → 3 Quién lo usa → 4 El precio (the 10:1 memo folded inside, labeled simulation; "$0 cobrados") → 5 Lo que sigue (known-volume test; second pipa without prompting). The old Rosa quote (a persona) was replaced by the real encargada's words.
+- **Tests:** 10 new (canOrder, coveredMxn, owedText, early-order message): 133 passing. tsc and eslint clean. RLS check `supabase/checks/w16-rls-test.sql` (8 checks) is ready.
+- **Local build** couldn't run here: no network to Google Fonts (Inter). The Vercel preview is the build check.
+
+**Mockup:** `docs/mockup-week16.png` is the Canva result, but only as a 112 × 198 preview. Canva design `DAHcVQmVisQ` holds it full size; replace the file with a full-size export.
+
+**Pending, founder (in order):**
+1. Run the migration in "semestre" (SQL editor), then `w16-rls-test.sql` with both accounts: expect 8/8 PASA.
+2. In Vercel → Settings → Environment Variables: add `CRON_SECRET` (any long random text), for Production.
+3. Check the preview, then merge `week16-hardening` to `main`. Don't merge before step 1: production would select a column that doesn't exist yet.
+4. The three checks (packet §9), expected vs. actual, into `content/tests.md`: before/after of F1 on synthetic data, the privacy boundary, the known-volume test ×5.
+5. Test It (packet §9.4) through the six roles; the false claim is never published.
+6. Persona pass (Rosa, SIMULATED) on the early-order screens.
