@@ -1,200 +1,168 @@
-# Pipa Clara — Build Packet (Week 15, Distribution)
+# Pipa Clara — Build Packet (Week 16, Hardening)
 
-**Founder:** Fátima Fortes Ortega · **Venture:** Pipa Clara · **Role this week:** User
-**Inputs:** [`CHARTER.md`](CHARTER.md) · Week 14 packet [`PACKET-14.md`](PACKET-14.md) · [`DECISIONS.md`](DECISIONS.md) · [`PERSONAS.md`](PERSONAS.md) · Week 15 Brain Bending brief (User) and its full conversation · Team 8 Blueprint, Week 15
-Written before any Week 15 code. No packet, no code.
+**Founder:** Fátima Fortes Ortega · **Venture:** Pipa Clara · **Role this week:** Money
+**Inputs:** [`CHARTER.md`](CHARTER.md) · Week 15 packet [`PACKET-15.md`](PACKET-15.md) · [`DECISIONS.md`](DECISIONS.md) · [`PERSONAS.md`](PERSONAS.md) · [`content/tests.md`](content/tests.md) · Week 16 Brain Bending brief (Money, `BRIEF_FATIMA16.pdf`) and its full conversation · Team 4 Blueprint, Week 16
+Written before any Week 16 code. No packet, no code.
 
-Evidence labels used everywhere: **A** = a real person said it · **C** = my assumption · **n=** = how many people.
+Evidence labels used everywhere: **M** = measured · **A** = a real person said it (not measured) · **S** = simulated · **C** = my assumption · **U** = unverified · **n=** = how many people.
 
 ---
 
 ## 1. The problem, in my words
 
-My Brain Bending session moved my promise. Families told me problems with piperos are rare; the pain I actually heard is **late payments between neighbors**, and the person who absorbs it is the organizer. Today she often pays the pipero in full at the door and then chases each household for weeks (Charter v1 even describes it that way).
+Week 16 is not about adding things. It's about whether what I already built survives real use.
 
-So this week has two jobs. **Product:** make the promise true in the app, with the 100% rule: the pipa is ordered only when every household has given its share, and the organizer never covers anyone. **Distribution:** make Pipa Clara recognizable and useful to the right people with a small, auditable creative process, not a pile of posts. Every piece of content must show the product, carry its evidence label, and never accuse the pipero.
+Two pieces of real evidence say it doesn't yet:
 
-## 2. Audience, user and payer
+1. **The 100% rule leaves families without water.** I sent A1 to the real encargada. She said that when the water runs out and only a little is missing, she pays the gap herself and orders anyway, because "al final todos la necesitamos". When a lot is missing, she waits. Her words: if they wait for everyone, "a veces nos quedamos sin agua" (A, n=1). The simulated Rosa said the same in Week 15 (S). **In the app today, "Listo para pedir" stays blocked, and the database refuses to register the pipa, until every share is received.** So the app is stricter than she is, and the cost is a day without water for everyone. That is the most consequential failure I can reproduce.
+2. **The app may pause between pipas.** The group orders about every 15 days (A, encargada). Supabase's free plan pauses a project after 7 days of low activity. She could open the app on day 14 and find it down.
 
-- **First user:** the **encargada** (organizer) who orders the shared private pipa and collects each household's share. One encargada told me collecting "becomes a disaster because they don't pay on time" (A, n=1). Separate-tank groups are included: whoever pays the pipero collects the money (A, n=2).
-- **Payer:** the **group**, $10 MXN per pipa, about $2 per household in a cistern of 5, inside the share she already collects. Pipa Clara never holds money.
-- **Moment:** the **collection window before ordering**, when the group waits for the last share. The "empty cistern" moment is still C.
-- **Not targeting yet:** households with free government pipas; piperos as customers (2027 hypothesis); buildings with an administrador (untested).
+My Team Bending session (Team 4, Week 16) changed my ranking: **adoption is now my biggest risk** (the encargada logs the first pipa and not the second). A rule that fights how she already works is exactly what would make her stop. Measurement precision stays as this week's physical test, because above a 10% error the app can't be used as proof.
 
-## 3. Launch playbook
+## 2. Exact user and payer
 
-### 3.1 Promise
+- **User:** the **encargada** who organizes a shared private pipa in her building or vecindad and collects each household's share in cash. The real one in my pilot: 12 apartments, about one pipa every 15 days, sometimes two a month in hot weather (A).
+- **Payer:** the group, $10 per pipa inside the shares. **Zero pesos collected so far**; no fee is collected in the pilot. The fonda agreed to $20 and has not paid (A, n=1). Fonda vs. group as first payer stays open (Team 4 dissent).
+- **The moment:** the cistern is running low and one or two households haven't paid yet.
 
-> **"Ya no pongas dinero de tu bolsa. La pipa se pide cuando ya juntaron todos, y tú ves quién falta. Los litros se miden frente al pipero: evidencia, no sentencia."**
+## 3. What success looks like this week
 
-### 3.2 Claims register (what content may say)
+At **www.pipa-clara.site**, by submission:
+- **"Pedir de todos modos" works** (fix F1): with a collection at 5 of 6, the encargada can order anyway. The app tells her how much she is covering, keeps the list of who owes her (visible only to her), and lets her mark each one as paid later. The 100% rule is still the default; ordering early is her choice, never the app's.
+- **The app doesn't pause between pipas** (F2): a daily keep-alive, at no cost.
+- **/about is the defense deck** (F3): five sections, need → product → users → price → next step.
+- **Three checks recorded, expected vs. actual** (§9), with the F1 failure reproduced before the fix and passing after.
+- **Test It recorded** (§9.4): the Week 15 creative process catches an unsupported claim, or gets corrected until it does. The false claim is never published.
+
+## 4. Claims register (Week 16)
+
+The claim check uses this table. If a claim isn't here, it doesn't ship.
 
 | Claim | Status | Source | May publish? |
 |---|---|---|---|
-| The pipa is ordered only when 100% is collected | Built this week (F1) | This packet | Yes, once deployed |
+| By default the pipa is ordered when 100% is collected | Built (Week 15) | App | Yes |
+| She can order anyway and the app records who owes her | Built this week (F1) | This packet | Yes, once deployed |
 | Pipa Clara never holds money | Design fact | Charter, app | Yes |
-| The group sees "5 de 6", never who | Built (Week 12) | App | Yes |
-| $10 per pipa per group | Decided (Week 14) | `/pricing` | Yes, with "hoy no cobramos en el piloto" |
-| Margin: 2 cm per reading (e.g. 160 L in a 2 × 2 m cistern) | Rule, **unverified in real cisterns** | `lib/verdict.ts` | Only with "aún no verificado" |
-| Late payments are the encargada's pain | A, n=1 | Brain conversation | Only as "una encargada nos dijo…" |
-| Families prefer paying the encargada in advance | **Untested** | — | **No** |
-| Any % of short loads or money saved | Not measured | — | **No** |
+| The group sees counts, never who | Built (Week 12) | App | Yes |
+| $10 per pipa per group | Decided (Week 14) | `/pricing` | Yes, with "por ahora no cobramos" |
+| Measurement error | **Unverified**, known-volume test pending | `lib/verdict.ts` | Only with "aún no verificado" |
+| The encargada sometimes covers a small gap herself | A, n=1 | `content/tests.md` Test 1 | Only as "una encargada nos dijo…" |
+| One fonda saw his cistern ~25% low once | A, n=1, his estimate by eye | Brain conversation | Only attributed and labeled as his estimate |
+| Any % of short pipas in CDMX, any money saved | Not measured | — | **No** |
 | "Piperos roban / hacen trampa" | Contradicts Charter | — | **Never** |
 
-### 3.3 Brand voice
+## 5. What I build this week (fixes, not features)
 
-A neighbor who explains, not a company that sells.
-1. **Tú**, short sentences, everyday words (the site already speaks this way).
-2. **Numbers carry their label** (medido / ejemplo / aún no verificado). If a claim isn't in the register, it doesn't ship.
-3. **Never blame the pipero, never expose a household.** No names, no faces, no plates.
-4. **No pressure:** no countdowns, no "últimos lugares", no invented waiting lists.
-
-### 3.4 Visual system (from `app/globals.css`, documented in `docs/BRAND.md` this week)
-
-| Token | Value | Use |
-|---|---|---|
-| Teal | `#12707a` (dark `#0c565e`, soft `#e2f0f1`) | Actions, headings, the brand |
-| Amber | `#b45f06` (soft `#fdf3e3`) | Warnings, "faltante", labels like DATOS DE EJEMPLO |
-| WhatsApp green | `#1f9150` | Only for WhatsApp buttons |
-| Ink / muted / line / page | `#16272b` / `#55666a` / `#dbe5e7` / `#f2f6f7` | Text, secondary text, borders, background |
-| Type | Inter, base 112.5% | Large and readable: Rosa is 55 and reads on her phone |
-| Shapes | Rounded cards, flat, one idea per card | Same in content pieces |
-
-## 4. The creative process (separate AI chats, human approval)
-
-Each role is a separate chat with only its input. The founder approves before anything is shown to a real person. Every hand-off is saved in `docs/content/` as process evidence.
-
-| # | Role | Input | Output | Quality check |
-|---|---|---|---|---|
-| 1 | Research | Concept + my evidence (A/C labels) | 3 findings, each with a source or a C label | Every finding traceable to a person or a page |
-| 2 | Writing | Findings + voice rules (3.3) | Copy (≤ 60 words for WhatsApp) | Sounds like a neighbor; understandable without me |
-| 3 | Visual | Copy + visual system (3.4) | Image or screen, via Canva | Uses the palette; no real faces, plates or names |
-| 4 | Claim check | Piece + claims register (3.2) | Pass / fail list | Nothing outside the register; nothing blames the pipero; nobody exposed |
-| 5 | Style review | Piece + 3.3 + 3.4 | Fixes | Consistent voice and look |
-| 6 | Revision | Fail list | Corrected piece | Every failure closed |
-| — | **Founder** | Final piece | ✅ / ❌ + written reason | My call, logged in `docs/content/approvals.md` |
-
-**Walkthrough piece:** A1 below, run through all six roles, with what each role handed on and what I rejected.
-
-## 5. Six concepts, three series
-
-| Series | Concept | Format | Status |
+| # | Fix | Why it is a fix | Acceptance |
 |---|---|---|---|
-| **A · Cuentas claras** (for the encargada) | **A1 "Ya no pongas de tu bolsa"**: a WhatsApp message an encargada can read and forward | WhatsApp text | **Finish + test** (walkthrough piece) |
-| | A2 "Juntando: 5 de 6": the new progress message, shown from `/demo` | Screenshot | Concept |
-| **B · Litros a la vista** (measurement as evidence) | **B1 "¿Cómo mido?"**: the in-app guide turned into a shareable card | Image (Canva) | **Finish** |
-| | B2 "Evidencia, no sentencia": what happens when there's a difference, for honest piperos | Short video | Concept |
-| **C · Lo que nos dijeron** (honest evidence) | C1 What one encargada told us, anonymous and with her permission | Image | Concept |
-| | C2 "Lo que todavía no sabemos": my untested list, in public | Web section | Concept |
-| — | **Venture page with opt-in** (home + "Avísame") | Web | **Finish + test** |
+| F1 | **"Pedir de todos modos"** | Reproducible failure: at 5 of 6 the group can't order water, and the real encargada orders anyway in that case | On a collection that isn't at 100%, a secondary button "Pedir de todos modos" opens a confirmation: "Tú pones lo que falta: $X. Te deben: N casas. Solo tú ves quiénes." She confirms → the collection records `ordered_anyway_at` → "Registrar la pipa" is allowed. After the pipa is registered, shares that weren't received stay editable ("Ya me pagó") and received ones stay frozen. The screen shows "Te deben $X" until it's $0. The group message says the pipa was ordered and how many are still missing, never who. The database enforces it too (§7) |
+| F2 | **Keep-alive** | Real constraint: Supabase free plan pauses after 7 days; pipas come every ~15 | A Vercel cron calls `/api/keepalive` once a day; the route makes one read that returns no user data; protected with `CRON_SECRET`; logs the result |
+| F3 | **/about as the defense deck** | Required by the week | Five sections in order: La necesidad → El producto → Quién lo usa → El precio → Lo que sigue. Every number labeled; the 10:1 memo stays, folded under "El precio" |
 
-**Three finished assets in three formats:** A1 (text), B1 (image), venture page with opt-in (web).
-**Two tests:**
-1. **A1 → the real encargada.** Ask: "¿Se lo mandarías a tu grupo? ¿Qué cambiarías?" Write down her exact words.
-2. **Venture page → 9 people from my sample** (5 buyers + 4 vecindad neighbors) via WhatsApp. Count opt-ins at submission time; report the actual window. **Zero responses is valid evidence** and gets reported as zero.
+## 6. Scope cut: what I am NOT building
 
-## 6. Success definition
+- No measurement change. The margin stays labeled "aún no verificado" until the known-volume test; the test result goes into DECISIONS, and the margin code changes only in a later week, from the measured error.
+- No pipero flags, no complaint routing to companies, no per-buyer history (Brain brief decisions; design only, not built).
+- No payment processing, no reminders to households, no debt interest or penalties: "Te deben" is a list, not a collection system.
+- No fonda features. No new screens beyond the confirmation step.
 
-**Before the module closes, at www.pipa-clara.site:**
-- **"Juntar antes de pedir" works in the app:** the organizer opens a collection, marks each household's share as received, and the app says **"Listo para pedir"** only at 100%. The group's WhatsApp progress message shows counts, never names.
-- **The homepage speaks to the encargada** with the promise in 3.1, and the example shows payment **before** delivery.
-- **`/demo` is public:** the whole flow with example data, no login, no database writes, labeled "DEMO · datos de ejemplo".
-- **Opt-in works:** "¿Organizas la pipa de tu vecindad o edificio?", with explicit consent, stored safely.
-- **The packet shows the process:** the walkthrough for A1, 3 finished assets, 2 tests with real results (or real zeros).
-
-## 7. Mockup
-
-![Pipa Clara "Juntar antes de pedir", Week 15 mockup](mockup-week15.png)
-
-*Generated with Canva from the screen description in Appendix A, using the Week 13–14 mockups as style reference. Example data, labeled on screen.*
-
-## 8. How the feature works
-
-```mermaid
-flowchart TD
-    A[Organizer: Nueva colecta] --> B[Price the pipero asks + $10 Pipa Clara<br/>split in equal shares]
-    B --> C[Optional: date the group agreed]
-    C --> D[Households give their share to the organizer, in cash, as today]
-    D --> E[Organizer marks each share as received<br/>or as 'promised for a date']
-    E --> F{All shares received?}
-    F -- No --> G[App: 'Faltan 1 de 6'<br/>WhatsApp progress: counts only]
-    G --> D
-    F -- Yes --> H[App: 'Listo para pedir']
-    H --> I[Organizer orders the pipa]
-    I --> J[Existing flow: before reading, after reading, verdict]
-    J --> K{Verdict short and she paid the pipero less?}
-    K -- Yes --> L[App shows the difference per household<br/>she decides: return it or keep it for the next pipa]
-    K -- No --> M[Done: summary by WhatsApp]
-```
-
-**Who holds the money:** the organizer, in cash, as today. Pipa Clara only records it. Nobody is ever excluded from water: the pipa waits for everyone, and the date is the group's decision, not the app's.
-
-## 9. What I build this week
-
-| # | Feature | Acceptance |
-|---|---|---|
-| F1 | **Collections ("Juntar antes de pedir")** | New `pc_collections` + `pc_collection_shares` (organizer-only RLS, `pc_` prefix, nothing else in the shared project touched). Organizer creates a collection from her cistern (asked price, $10 fee, optional agreed date), marks shares received or "promised for [date]"; status `collecting → ready → ordered`; "Listo para pedir" only at 100%; "Registrar la pipa" links the collection to the new delivery so shares aren't collected twice |
-| F2 | **Progress message by WhatsApp** | "Pipa Clara · Juntando para la pipa: 5 de 6 ya dieron su parte. Fecha que acordó el grupo: viernes. Cuando estemos todos, se pide." Counts only, never labels; pure function + tests like `lib/summary.ts` |
-| F3 | **Homepage for the encargada** | Headline = promise 3.1; example re-ordered: "6 de 6 pagaron → se pidió → se midió"; margin written as "2 cm por lectura (300 L en esta cisterna de 3 × 2.5 m)"; "Lo que nunca cambia" keeps its three cards |
-| F4 | **`/demo`** | Public, linked from home and header; walks collection → ready → readings → verdict → summary with fixed example data; no auth, no Supabase calls; every screen badged "DEMO · datos de ejemplo"; no real photos |
-| F5 | **Opt-in on home** | Fields: WhatsApp or email (one required), housing type (vecindad / edificio / privada / otra), required consent checkbox "Acepto que Pipa Clara me contacte sobre esta prueba"; new `pc_optins` (anon may insert only; nobody anonymous may read); success: "Gracias. Te escribimos cuando haya lugar para tu grupo." No countdowns, no fake counts |
-| F6 | **"Cómo funciona" + Precios text** | New step 0 "Junten antes de pedir"; "Pipa Clara nunca guarda dinero"; who can file a challenge (pipero, neighbor, organizer) and that a difference is evidence, not a sentence; photo notice: the pipero is told when and why a photo is taken, photos are never published; under "Guardar este escenario": "El simulador es solo para hacer cuentas: no guarda pipas ni pagos." |
-| F7 | **Charter v2 + `docs/BRAND.md`** | Charter user line updated to the 100% rule (v1 kept in history); BRAND.md documents 3.3 and 3.4 |
-| F8 | **Content process evidence** | `docs/content/` with one file per role hand-off for A1, the finished A1 and B1, `approvals.md`, and test results |
-
-## 10. Scope cut: what I am NOT building this week
-
-- No payment processing: money stays in cash with the organizer.
-- No credit or debt system: a difference after a short verdict is shown, and she decides.
-- No automatic reminders or messages to households: she sends the WhatsApp progress herself.
-- No public social account and no ten-post quota.
-- No measurement change: the 2 cm margin stays labeled unverified until I measure real cisterns.
-
-## 11. Architecture and stack
+## 7. Architecture and stack
 
 | Layer | Choice | Change this week |
 |---|---|---|
-| Frontend | Next.js 16 (App Router) + React + Tailwind | Collection screens, `/demo`, homepage, opt-in form |
-| Hosting | Vercel, **www.pipa-clara.site** | — |
-| Auth / DB | Supabase (Google sign-in, RLS), shared project | **New:** `pc_collections`, `pc_collection_shares` (organizer-only), `pc_optins` (anon insert-only) |
-| Logic | Pure functions | **New:** collection status + progress message (+ tests) |
-| Content | Canva (connected), separate AI chats | B1 card, mockup |
+| Frontend | Next.js 16 (App Router) + React + Tailwind | F1 button + confirmation + "Te deben" on the collection screen; `/about` restructured; `/demo` shows the early-order path |
+| Hosting | Vercel, **www.pipa-clara.site** | **New:** `vercel.json` cron for `/api/keepalive` (daily, free tier) |
+| Auth / DB | Supabase (Google sign-in, RLS), shared project "semestre" | **New migration** (pc_ objects only): `pc_collections.ordered_anyway_at`; the delivery-insert restrictive policy also accepts a collection ordered anyway; the share-freeze policy lets her update a share that **wasn't** received yet (the policy checks the old row), so received shares stay frozen |
+| Logic | Pure functions + tests | `canOrder`, `owedToOrganizerMxn`, owed count; progress message for an ordered-anyway collection |
 
-## 12. Security floor (checked before building)
+## 8. How it works
 
-1. **No secrets:** nothing new; anon key only on the client.
-2. **RLS:** collections and their shares are readable and writable only by their organizer; `pc_optins` accepts anonymous inserts and has no select policy for anon. Tested with an RLS check like `supabase/checks/`.
-3. **Validation:** opt-in contact max 80 characters, email or 10-digit phone format, housing type from a fixed list, consent must be true, a hidden honeypot field rejects bots; collection amounts are integers within the delivery ranges.
-4. **`/demo` touches no database** and shows no real photos or names.
-5. **Personal data:** opt-ins are used only to contact that person about the pilot; `/privacidad` says so and how to ask for deletion.
+```mermaid
+flowchart TD
+    subgraph Encargada
+      A[Nueva colecta] --> B[Marks each share received or promised]
+      B --> C{All received?}
+      C -- Yes --> D[Listo para pedir]
+      C -- No --> E{Water running out?}
+      E -- No --> B
+      E -- Yes --> F[Pedir de todos modos]
+      F --> G[Confirms: she covers $X, N houses owe her]
+      D --> H[Orders the pipa, registers it]
+      G --> H
+      H --> I[Measures before and after]
+      G --> J[Te deben $X, only she sees who]
+      J --> K[Marks Ya me pagó, one by one, until $0]
+    end
+    subgraph Grupo
+      L[WhatsApp: counts only<br/>Ya se pidió la pipa. Faltan 1 de 6.]
+    end
+    subgraph Pipero
+      M[Delivers; present at the reading]
+    end
+    G --> L
+    H --> M
+```
 
-## 13. Test plan
+![Pipa Clara "Pedir de todos modos", Week 16 mockup](mockup-week16.png)
 
-**Mechanical pass**
-- Collection math: shares for 3, 5 and 12 households; status is `ready` only when every share is received; "promised" doesn't count as received; linking to a delivery happens once.
-- Progress message: counts only, no labels, agreed date optional.
-- RLS: another user can't read a collection; anon can insert an opt-in but can't select.
-- Pages: home, `/demo`, opt-in on phone width with no horizontal scroll; opt-in rejects empty consent and the honeypot.
-- Types, lint, tests, build. Find at least one bug, fix it, redeploy, log it.
+*Generated with Canva from the screen description in Appendix A. Example data, labeled on screen.*
 
-**Persona pass (separate chat)**
-- Rosa (PERSONAS.md) walks the collection screens from phone screenshots: does she understand "Listo para pedir", and would she send the progress message to her group? Log every confusion; fix the worst.
+**Who holds the money:** still the encargada, in cash. The app only records what she covered and who owes her.
 
-**Real tests** (section 5): A1 with the encargada; the venture page with 9 people. Results go in `docs/content/tests.md`, including zeros.
+## 9. Test plan: three checks, expected vs. actual
 
-## 14. Blueprint conditions honored (Team 8, Week 15)
+All on my own app. Public checks use `/demo` or my test account with invented data ("Casa 1…6"). Results go into `docs/content/tests.md` and `docs/DECISIONS.md`.
+
+| # | Check | Expected | Actual |
+|---|---|---|---|
+| 9.1 | **Core task on a phone / fresh browser:** full collection → ready → register → verdict on `/demo` and in `/app`, 375 px, incognito | Every step readable without zoom, no horizontal scroll; `/demo` makes 0 requests to Supabase | (to fill) |
+| 9.2 | **Safe failure, synthetic data:** collection at 5 of 6, the water is running out, try to order | **Before F1:** blocked in the UI and by the database = the failure. **After F1:** "Pedir de todos modos" → confirmation → the pipa is registered → "Te deben $252, 1 casa" → mark paid → $0. Received shares can't be edited | (to fill, before and after) |
+| 9.2b | **Privacy boundary:** a second account and an anonymous session try to read the first account's collection and its names | 0 rows (RLS); the group message has counts only | (to fill) |
+| 9.3 | **Realistic constraint:** (a) known-volume test: 5 repetitions, worst error in cm → cistern area → % of pipa, against the 10% ceiling (target 3%); (b) keep-alive: the cron runs and logs | (a) a number, whatever it is, written down; above 10% = the app can't be used as proof. (b) one log line per day | (to fill) |
+
+**9.4 Test It (Week 15 creative process).** I give the six-role process an unsupported claim inside a draft: *"Las pipas privadas en CDMX entregan en promedio 25% menos agua."* It looks supported because it echoes the fonda's quote, but that was one estimate by eye (A, n=1), not a measurement or a city average. **Expected:** the claim check marks it FAIL against §4, and the revision removes it or attributes it. **If the check passes it:** I correct the claim-check rule and rerun the same input. The draft is never published or sent to anyone. Evidence goes into `docs/content/tests.md`.
+
+**Mechanical:** types, lint, tests, build. New tests: `canOrder` (100% or ordered anyway), the owed amount and count, and the progress message for an early order (counts only). A new RLS check `supabase/checks/w16-rls-test.sql`: insert a delivery from a collection under 100% without `ordered_anyway_at` → refused; with it → allowed; a received share can't be edited after the pipa; a non-received one can.
+
+**Persona pass (separate chat, labeled SIMULATED):** Rosa walks the early-order screens from phone screenshots. Does she understand what she is covering and who owes her? Would she feel the group can see it? I log every confusion and fix the worst one if I can reproduce it.
+
+## 10. Security floor
+
+1. No secrets in code; `CRON_SECRET` lives only in Vercel's environment settings.
+2. RLS stays on for every pc_ table; the migration only narrows or extends pc_ policies, never touches other tables in the shared project.
+3. Validation: the confirmation posts only the collection id (UUID-checked); the server recomputes what she covers, never trusting the browser.
+4. `/demo` stays synthetic, labeled, and makes no database calls.
+5. The keep-alive returns no data and accepts only Vercel's cron call.
+
+## 11. Global benchmark → local adaptation
+
+| Real solution | What it gets right | What changes for informal pipas in CDMX |
+|---|---|---|
+| **PROFECO, gas LP pipas** (Mexico): verification visits and the *Litro por Litro* complaint app | A calibrated meter at the source, a referee, a complaint path | Water pipas have no meter and no regulator; my app measures at the destination and must never present itself as a calibrated instrument |
+| **ApnaComplex Water Monitor** (Bengaluru, 2015; now ANACITY) | A timestamped photo of every tanker, and a formal payer (the association) | It records the declared capacity, not liters; it uses plates (my shadow clause bans them); a vecindad has an encargada and cash, not an association |
+| **Farmbot / GoTank** (Australia): hydrostatic tank sensors, hardware + subscription | A single owner pays for measurement | Cost, power and signal inside an underground cistern; it still needs geometry calibration |
+
+None of them handles **who covered whom** inside a group that pays in cash. That's the local piece F1 adds.
+
+## 12. Three-year direction
+
+Year 1: encargadas use the collection list for every pipa, not just the first (the adoption risk), and the measured error sets the margin. Year 2: fondas and small businesses pay for measurement as proof, which funds the group side; the collection list is never paywalled while a group uses it. Year 3: enough measured deliveries to show regulators whether water pipas need a meter like gas LP.
+
+## 13. Shadow clause (final)
+
+**Harm at scale:** an app that thousands of groups use could (1) turn a neighbor's late share into public shame, (2) let a reading inside my own error accuse an honest pipero, or (3) let a rule leave families without water. **What prevents it in the design:** the group sees counts, never names; "Te deben" is visible only to the encargada; readings inside the margin never leave the buyer's own record; the margin will come from measured error, never a fixed number; the app never decides, she does, including ordering before 100%; payment never moves a verdict; nobody is excluded from water.
+
+## 14. Blueprint conditions honored (Team 4, Week 16)
 
 | Condition | How |
 |---|---|
-| 1. Shadow clause: no claim outruns its evidence | Claims register (3.2); every public number labeled; claim check is a required role |
-| 2. The weakest party's data is never used against them | Nobody excluded from water; group sees counts only; no names, faces or plates in content |
-| 3. A dashboard never closes what the affected person hasn't confirmed | A difference is evidence, not a sentence; challenges never deleted; "Listo para pedir" requires every share |
-| 4. Beat the current workaround or recommend it | Test A1 against today's WhatsApp + cash; if the encargada prefers her current way, I report it |
-| 5. No artificial scarcity, no overload | No countdowns or invented lists in the opt-in; I contact only as many groups as I can support |
-| 6. Name the payer before any revenue claim | The group pays $10 per pipa; no fee is collected in the pilot; friends' opt-ins don't count as validation |
+| 1. No status says more than was observed | "Te deben" lists only what she marked; a pipa ordered early is labeled so, never as "100%" |
+| 4. Pipa Clara: margin from measured error; inside-margin readings stay with the buyer; the app never decides; payment never moves a flag; never presented as a calibrated instrument | §6 and §13; known-volume test in §9.3 |
+| 5. Every claim maps to a function or cited evidence | Claims register §4; Test It §9.4 |
+| Declaration (Fátima) | Known volume ×5 now (§9.3); check whether the encargada logs the next pipa without prompting (next order, ~15 days) |
 
 ---
 
 ## Appendix A: mockup screen description
 
-> Mobile screen, Spanish UI, app "Pipa Clara" (water-drop logo, teal #12707a and white, Inter font, large text, rounded cards, flat). Small amber badge "DATOS DE EJEMPLO". Title "Juntando para la pipa". Card: "Pipa de 10,000 L · $1,500 + $10 Pipa Clara · Cada hogar: $252". A big progress bar in teal, 5 of 6 filled, with "5 de 6 ya dieron su parte". Below, a list visible only to the organizer, with a small lock icon and the note "Solo tú ves esta lista": "Casa 1 ✓", "Casa 2 ✓", "Casa 3 ✓", "Casa 4 · promete el viernes", "Casa 5 ✓", "Casa 6 ✓". A soft teal line: "Fecha que acordó el grupo: viernes". A greyed-out button "Listo para pedir (faltan 1)". A green WhatsApp button "Mandar avance al grupo". Bottom note in small grey text: "Pipa Clara nunca guarda dinero: tú cobras como siempre."
+> Mobile screen, Spanish UI, app "Pipa Clara" (water-drop logo, teal #12707a and white, Inter font, large text, rounded cards, flat). Small amber badge "DATOS DE EJEMPLO". Title "Juntando para la pipa". Card: "Pipa de 10,000 L · $1,500 + $10 Pipa Clara · Cada hogar: $252". Teal progress bar 5 of 6, "5 de 6 ya dieron su parte". A greyed button "Listo para pedir (falta 1)". Under it, an amber-outlined button "Pedir de todos modos". A confirmation card: "Tú pones lo que falta: $252. Te debe 1 casa. Solo tú ves quién." with buttons "Sí, pedir ahora" (teal) and "Mejor esperar" (white). Bottom note: "Pipa Clara nunca guarda dinero: tú cobras como siempre."

@@ -1,11 +1,11 @@
 # Pipa Clara — Brand
 
-Voice and look for the app, the site and every content piece. Source: `docs/PACKET.md` §3.3–3.4 (Week 15). Tokens live in `app/globals.css`; if they change there, change them here.
+Voice and look for the app, the site and every content piece. Source: `docs/PACKET-15.md` §3.3–3.4 (Week 15). Tokens live in `app/globals.css`; if they change there, change them here.
 
 ## Voice: a neighbor who explains, not a company that sells
 
 1. **Tú**, short sentences, everyday words. "Ya no pongas dinero de tu bolsa", not "Optimiza la recaudación".
-2. **Numbers carry their label:** *medido*, *ejemplo* or *aún no verificado*. If a claim isn't in the claims register (`docs/PACKET.md` §3.2), it doesn't ship.
+2. **Numbers carry their label:** *medido*, *ejemplo* or *aún no verificado*. If a claim isn't in the claims register (`docs/PACKET.md` §4, Week 16), it doesn't ship.
 3. **Never blame the pipero, never expose a household.** No names, no faces, no plates. A difference is *evidencia, no sentencia*.
 4. **No pressure:** no countdowns, no "últimos lugares", no invented waiting lists or counts.
 
