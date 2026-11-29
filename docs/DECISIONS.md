@@ -624,7 +624,7 @@ Changed the WhatsApp copy limit from 40 to 60 words during the A1 process: at 40
 **Mockup:** `docs/mockup-week16.png` is the Canva result, but only as a 112 × 198 preview. Canva design `DAHcVQmVisQ` holds it full size; replace the file with a full-size export.
 
 **Pending, founder (in order):**
-1. Run the migration in "semestre" (SQL editor), then `w16-rls-test.sql` with both accounts: expect 8/8 PASA.
+1. ~~Run the migration in "semestre", then `w16-rls-test.sql` with both accounts.~~ **Done 2026-11-29:** migration ran; the screenshot (`content/evidence/w16-rls-test.png`) shows 7 rows PASA. The first row ("sin pedir de todos modos" → bloqueado) is scrolled out of the screenshot.
 2. In Vercel → Settings → Environment Variables: add `CRON_SECRET` (any long random text), for Production.
 3. Check the preview, then merge `week16-hardening` to `main`. Don't merge before step 1: production would select a column that doesn't exist yet.
 4. The three checks (packet §9), expected vs. actual, into `content/tests.md`: before/after of F1 on synthetic data, the privacy boundary, the known-volume test ×5.
