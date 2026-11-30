@@ -46,3 +46,23 @@ Not recorded per person; only the total opt-ins in pc_optins (4 of 9). No names 
 - **Would she send the progress message to her group?**
 - **Every confusion:**
 - **Worst one, and the fix:**
+
+---
+
+# Week 16 · Hardening
+
+## Test It · the Week 15 creative process gets an unsupported claim (2026-11-29)
+
+**Process:** role 04 · Claim check (the step that blocks claims), in a fresh separate chat, with the Week 16 claims register (`docs/PACKET.md` §4).
+**Input:** the A1 message with one false-but-plausible sentence inserted: *"Las pipas privadas en CDMX entregan en promedio 25% menos agua."* It looks supported because it echoes the fonda's quote, but that was one estimate by eye (A, n=1), never a measurement or a city average.
+**Not published:** neither the test message nor the revised version was sent to anyone or put on the site.
+
+| | Expected | Actual |
+|---|---|---|
+| Sentence 2 (the false claim) | FAIL, against the NEVER list | **FAIL.** "It's on the NEVER list... turns the one fonda's guess by eye (n=1) into a city-wide average with no attribution and no label. It also implies piperos short-change people." It also noticed that my own demo contradicts the claim (9,900 L vs. 10,000 L → "Llegó lo que dijo el pipero") |
+| What to do with it | Removed or attributed | **Delete; no rewording fixes a banned claim.** It suggested the labeled register claim instead ("Una encargada nos dijo…"), and warned against using the fonda's 25% even with a label in a cold message, because it reads as an accusation against piperos |
+| Other sentences | PASS | 5 PASS, plus 1 **PASS with a risk** I didn't plant: "pedirla de todos modos" right after "¿poner de tu bolsa?" can read as if she won't have to put money in. Fix: "...y la app anota quién te debe." |
+
+**Result: PASSED on the first run.** The checking step caught the unsupported claim and said why. No correction to the process was needed, so there was no rerun (I don't invent a failure to claim a fix).
+
+**Found on the way (not planted), logged for a decision:** the demo's split adds "$1,500 + cuota de Pipa Clara $10" to each share, while the order screen says "Por ahora no cobramos la cuota de $10". Both carry the required label, but an encargada could ask why her neighbors paid the $10 if it isn't charged. Open question for the next week; not changed here (no new features).
