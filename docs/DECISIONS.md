@@ -630,3 +630,5 @@ Changed the WhatsApp copy limit from 40 to 60 words during the A1 process: at 40
 4. The three checks (packet §9), expected vs. actual, into `content/tests.md`: before/after of F1 on synthetic data, the privacy boundary, the known-volume test ×5.
 5. Test It (packet §9.4) through the six roles; the false claim is never published.
 6. Persona pass (Rosa, SIMULATED) on the early-order screens.
+
+**Failure found in check 9.2 (2026-11-29, synthetic data, 11 of 12):** the order-anyway confirmation worked ("Tú pones lo que falta: $151. Te debe 1 casa", `content/evidence/w16-f1-2-confirm.png`). But the next screen, "Nueva pipa", still said **"Ya juntaron todos... Las partes ya se cobraron"** (`w16-f1-3-bug-ya-juntaron.png`). That's a status saying more than was observed (Blueprint condition 1). Fixed: when she ordered anyway, it says "Pides sin juntar todo... Tú pones lo que falta: $X. Te debe 1 casa". Rerun pending.

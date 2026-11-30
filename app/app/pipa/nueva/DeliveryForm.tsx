@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Checkbox, Field, FormError, SubmitErrors } from "@/components/Field";
 import { MeasureGuide } from "@/components/MeasureGuide";
+import { owedText } from "@/lib/collection";
 import { formatMxn } from "@/lib/format";
 import { FAMILY_FEE_PER_DELIVERY, defaultFeePerHousehold } from "@/lib/pricing";
 import { createDelivery, type DeliveryFormState } from "../actions";
@@ -22,7 +23,8 @@ export function DeliveryForm({
   households: number;
   firstDelivery: boolean;
   // Registered from a ready collection: the price and fee were already collected
-  fromCollection: { id: string; priceMxn: number; feeMxn: number } | null;
+  // owed: set when she ordered anyway (Week 16 F1), with what is still missing
+  fromCollection: { id: string; priceMxn: number; feeMxn: number; owed: { count: number; mxn: number } | null } | null;
 }) {
   const [state, action, pending] = useActionState(createDelivery, initialState);
   const [uploads, setUploads] = useState(0);
@@ -48,11 +50,24 @@ export function DeliveryForm({
         {fromCollection ? (
           <div className="rounded-xl bg-teal-soft p-4 text-lg">
             <input type="hidden" name="collectionId" value={fromCollection.id} />
-            <p className="font-semibold">Ya juntaron todos</p>
-            <p>
-              Precio del pipero: {formatMxn(fromCollection.priceMxn)} + {formatMxn(fromCollection.feeMxn)} Pipa Clara. Las
-              partes ya se cobraron: no se vuelven a cobrar.
-            </p>
+            {fromCollection.owed ? (
+              <>
+                <p className="font-semibold">Pides sin juntar todo</p>
+                <p>
+                  Precio del pipero: {formatMxn(fromCollection.priceMxn)} + {formatMxn(fromCollection.feeMxn)} Pipa
+                  Clara. Tú pones lo que falta: {formatMxn(fromCollection.owed.mxn)}.{" "}
+                  {owedText(fromCollection.owed.count)}; lo marcas en la pipa cuando te pague.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-semibold">Ya juntaron todos</p>
+                <p>
+                  Precio del pipero: {formatMxn(fromCollection.priceMxn)} + {formatMxn(fromCollection.feeMxn)} Pipa
+                  Clara. Las partes ya se cobraron: no se vuelven a cobrar.
+                </p>
+              </>
+            )}
           </div>
         ) : (
           <>

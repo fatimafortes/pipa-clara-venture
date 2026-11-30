@@ -26,7 +26,7 @@ async function NewDelivery({ collectionId }: { collectionId: string | null }) {
   if (!cistern) redirect("/app");
 
   // From "Registrar la pipa": only a ready collection of this cistern, never twice
-  let fromCollection: { id: string; priceMxn: number; feeMxn: number } | null = null;
+  let fromCollection: { id: string; priceMxn: number; feeMxn: number; owed: { count: number; mxn: number } | null } | null = null;
   if (collectionId) {
     const found = await getCollection(collectionId);
     if (!found || found.collection.cistern_id !== cistern.id) redirect("/app");
@@ -43,7 +43,17 @@ async function NewDelivery({ collectionId }: { collectionId: string | null }) {
         </div>
       );
     }
-    fromCollection = { id: collection.id, priceMxn: collection.price_mxn, feeMxn: collection.fee_mxn };
+    // Week 16: if she ordered before 100%, say so; never "ya juntaron todos" when they didn't
+    const notReceived = collection.shares.filter((s) => s.state !== "received");
+    fromCollection = {
+      id: collection.id,
+      priceMxn: collection.price_mxn,
+      feeMxn: collection.fee_mxn,
+      owed:
+        notReceived.length > 0
+          ? { count: notReceived.length, mxn: notReceived.reduce((sum, s) => sum + s.amount_mxn, 0) }
+          : null,
+    };
   }
 
   return (
