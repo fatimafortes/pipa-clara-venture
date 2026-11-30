@@ -78,7 +78,7 @@ Revisé las capturas en orden. Me llegaron 9, no 5, así que las agrupé en 5 pa
 
 | Confusion (simulated) | Reproducible? | What I did |
 |---|---|---|
-| The group message under "Sí, pedir ahora" still says "Cuando estemos todos, se pide" | **Yes**, on the confirmation screen | **Fixed** (commit after this file): while she confirms, the group button is hidden. After she orders, the message already says "ya se pidió la pipa… falta 1 por pagarla" (Week 16 F1). |
+| The group message under "Sí, pedir ahora" still says "Cuando estemos todos, se pide" | **Yes**, on the confirmation screen | **Fixed** (commit `bab9e92`): while she confirms, the group button is hidden. After she orders, the message already says "ya se pidió la pipa… falta 1 por pagarla" (Week 16 F1). |
 | "11 de 12" reveals who is missing in a small group | Design decision, not a bug | **Kept.** Counts, never names, is my shadow clause. In a group of 12, a count can still point at someone; a name always does. Logged as dissent. |
 | Grey "Listo para pedir (falta 1)" next to the amber button | Week 15 wording | Not changed this week (no new features); noted for Week 17 copy. |
 | "50 o 51": who pays which, in cash? | Week 15 rounding | Not changed; she said the same in Week 15. Candidate: one rounded amount for everyone. |
