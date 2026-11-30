@@ -145,7 +145,9 @@ async function Collection({ id, error, confirming }: { id: string; error: string
         </Link>
       )}
 
-      {status !== "ordered" && (
+      {/* Week 16 persona pass: while she is deciding to order anyway, don't offer the old
+          "cuando estemos todos, se pide" message next to "Sí, pedir ahora" */}
+      {status !== "ordered" && !confirming && (
         <a
           href={whatsappLink(message)}
           target="_blank"
@@ -155,7 +157,7 @@ async function Collection({ id, error, confirming }: { id: string; error: string
           Mandar avance al grupo
         </a>
       )}
-      {status !== "ordered" && (
+      {status !== "ordered" && !confirming && (
         <p className="text-base text-muted">
           El mensaje dice: &quot;{message}&quot; Solo cuántos, nunca quién.
         </p>
