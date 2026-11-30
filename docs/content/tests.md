@@ -85,3 +85,33 @@ Not recorded per person; only the total opt-ins in pc_optins (4 of 9). No names 
 **Result:** the fix works end to end. One reproduced failure found on the way ("ya juntaron todos"), fixed, and passed on the rerun.
 
 **Key untested risk seen in the same run:** the verdict said "Entraron menos litros: 250 L menos" against a 150 L margin. That margin is still **unverified** (known-volume test pending, packet §9.3). This week I don't change the measurement code: the margin will come from the measured error.
+
+## Check 9.3 (a) · known-volume test: how far off is a tape reading? (2026-11-29)
+
+**Setup (founder, at home, no cistern entered):** a round bucket, 28 cm across at the bottom, 35 cm at the top, 16 cm tall. About **9 cups of 1,180 mL = 10.62 L** ("como 9": the count is approximate). Water height read 5 times with a tape, the same way the app asks for a level.
+
+**True height for 10.62 L** in this bucket (truncated-cone formula): **13.97 cm**.
+
+| Reading | cm | Error vs. 13.97 |
+|---|---|---|
+| 1 | 13.8 | −0.17 |
+| 2 | 14.0 | +0.03 |
+| 3 | 13.4 | **−0.57** (worst) |
+| 4 | 13.8 | −0.17 |
+| 5 | 14.2 | +0.23 |
+
+Spread 0.8 cm (13.4 → 14.2); mean 13.84 cm (−0.13 cm).
+
+**Converted as the packet says** (worst error, not the average): in a 3 × 2.5 m cistern 1 cm = 75 L → 0.57 cm ≈ **43 L per reading**. Before + after can both be off: **≈ 86 L ≈ 0.9% of a 10,000 L pipa**.
+
+| Threshold (set before the test) | Result |
+|---|---|
+| Ceiling 10%: above it, the app can't be used as proof | **0.9%: far under** |
+| Target 3% | **Met** |
+| The app's current 150 L margin | The worst case (86 L, or 120 L using the full 0.8 cm spread) **fits inside it** |
+
+**Honest limits:**
+- **n = 1 person, 1 bucket, 1 session.**
+- **"Como 9 vasos":** one cup more or less moves the true height by about 1.3 cm, so the accuracy result depends on that count. The **spread** (0.8 cm) doesn't, and gives ≈1.2% of a pipa in the worst case.
+- A bucket is small. In a real cistern the reading is harder (dark, deep, the tape may not reach the bottom straight), and the cistern's own length × width can be wrong too. **This measured reading error, not geometry error.**
+- So the app's margin stays labeled "aún no verificado" for real cisterns. What changed: the reading error is now **measured**, not assumed. A first measured number puts my priority risk under the ceiling. Per my Brain brief, that moves my next priority to adoption: does the encargada log the next pipa without prompting?
