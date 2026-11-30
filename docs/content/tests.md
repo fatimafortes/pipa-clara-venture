@@ -66,3 +66,22 @@ Not recorded per person; only the total opt-ins in pc_optins (4 of 9). No names 
 **Result: PASSED on the first run.** The checking step caught the unsupported claim and said why. No correction to the process was needed, so there was no rerun (I don't invent a failure to claim a fix).
 
 **Found on the way (not planted), logged for a decision:** the demo's split adds "$1,500 + cuota de Pipa Clara $10" to each share, while the order screen says "Por ahora no cobramos la cuota de $10". Both carry the required label, but an encargada could ask why her neighbors paid the $10 if it isn't charged. Open question for the next week; not changed here (no new features).
+
+## Check 9.2 · safe failure on synthetic data: "Pedir de todos modos" (2026-11-29)
+
+**Setup:** my own account, cistern with 12 invented households ("Hogar 1…12"), pipa $1,800 + $10 → $150 or $151 each. 11 of 12 marked received; one left pending. Measurements invented (20 → 150 cm), no photos.
+
+| Step | Expected | Actual | Evidence |
+|---|---|---|---|
+| Before the fix | At 11 of 12 the group can't order; the database refuses the pipa | Blocked (Week 15 behavior; RLS check row 1 "bloqueado") | `w16-rls-test.png` |
+| Collection at 11 of 12 | Grey "Listo para pedir (falta 1)" + amber "Pedir de todos modos"; group message counts only | As expected: "11 de 12 ya dieron su parte", no names | `w16-f1-1-collection.png`, `w16-f1-2-confirm.png` |
+| Confirmation | "Tú pones lo que falta: $151. Te debe 1 casa. Solo tú ves quién." | As expected | `w16-f1-2-confirm.png` |
+| "Nueva pipa" screen, run 1 | Says she's ordering without everyone | **FAIL:** "Ya juntaron todos... Las partes ya se cobraron": a status saying more than was observed (Blueprint condition 1) | `w16-f1-3-bug-ya-juntaron.png` |
+| Fix | — | Commit `bb759d9`: when ordered anyway, it says "Pides sin juntar todo… Tú pones lo que falta" | — |
+| "Nueva pipa" screen, rerun | "Pides sin juntar todo… $151. Te debe 1 casa" | **PASS** | `w16-f1-4-fixed.png` |
+| Pipa saved | Pipa page: "Pediste sin juntar todo. Te deben $151"; the missing household starts "Pendiente", the rest "Pagado" | As expected: 11 de 12, Hogar 5 "Pendiente" | `w16-f1-5-pipa-verdict.png` … `w16-f1-8-pendiente.png` |
+| She marks the last one paid | 12 de 12; nothing owed | As expected: "Ya pagaron: 12 de 12" | `w16-f1-9-12de12.png` |
+
+**Result:** the fix works end to end. One reproduced failure found on the way ("ya juntaron todos"), fixed, and passed on the rerun.
+
+**Key untested risk seen in the same run:** the verdict said "Entraron menos litros: 250 L menos" against a 150 L margin. That margin is still **unverified** (known-volume test pending, packet §9.3). This week I don't change the measurement code: the margin will come from the measured error.
