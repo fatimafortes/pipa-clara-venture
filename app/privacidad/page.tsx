@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <p className="text-xl leading-relaxed text-muted">
           Pipa Clara guarda solo lo necesario para medir tu pipa y repartir el costo.
         </p>
-        <p className="text-sm text-muted">Actualizado el 22 de noviembre de 2026.</p>
+        <p className="text-sm text-muted">Actualizado el 4 de diciembre de 2026.</p>
       </section>
 
       <section className="space-y-3">
@@ -139,6 +139,11 @@ export default function PrivacyPage() {
         <p className="leading-relaxed">
           Si solo te apuntaste a la prueba, escribe al mismo correo con el
           contacto que dejaste, y lo borramos.
+        </p>
+        <p className="leading-relaxed">
+          <strong>Al terminar la prueba,</strong> borramos todos los registros de los grupos: colectas, pagos,
+          lecturas, fotos y desacuerdos. Las fotos de una cisterna muestran una casa, por eso tampoco las guardamos
+          después.
         </p>
       </section>
     </div>

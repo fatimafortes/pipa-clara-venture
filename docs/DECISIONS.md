@@ -636,3 +636,19 @@ Changed the WhatsApp copy limit from 40 to 60 words during the A1 process: at 40
 **Known-volume test done (2026-11-29, packet §9.3a):** worst reading error 1.02 cm in a bucket with ≈9.9 L (9 cups of ~1,100 mL) → ≈1.5% of a 10,000 L pipa for before + after, under the 3% target and far under the 10% ceiling, but right at the app's 150 L margin (so it must not shrink). All 5 readings were high: possible bias (`content/tests.md`). Limits: n=1, approximate cup volume, a bucket and not a cistern. **What changed my mind:** in the Brain brief I said that if the error came out small, my priority moves from measurement to adoption. It did, so my next risk is whether the real encargada logs her next pipa (~15 days) without my prompting. The margin code doesn't change this week.
 
 **Persona pass (SIMULATED, `content/persona-rosa-w16.md`):** fixed the one reproducible confusion (`bab9e92`): the old "cuando estemos todos, se pide" message showed under "Sí, pedir ahora".
+
+## Week 17 — Demo Day (2026-12-04)
+
+**Packet:** `docs/PACKET.md` (Week 17); Week 16 kept as `docs/PACKET-16.md`. No new features.
+
+**Decisions from the Brain Bending Adversary session (full conversation attached to Brain):**
+- Claim narrowed: from "stops the encargada paying out of pocket" to "clear accounts of who owes, without showing names in the app". One real event of ~MXN 130 in 4 months can't support "stops".
+- Measurement: I defend ~60 L of spread (0.8 cm × 75 L/cm), because the bias cancels when before is subtracted from after. 153 L added two errors in the same direction, and that was a mistake. The margin code doesn't change: 300 L with one reading, 150 L with the "before" read twice.
+- Who pays the MXN 10: the encargada, monthly, from inside each household's share. Never the pipero or his company: my income must not depend on the person a reading might flag. Still MXN 0 collected.
+- No AI, on purpose: a person records what the photo shows, with both sides present.
+
+**Corrections to my own Week 17 brief:** "Pedir de todos modos" is live since Week 16, so the pipa CAN be ordered before 100%. Deletion on request exists in `/privacidad`. The pipero history (3 flags in 5 deliveries) and sending complaints to the company are design only, not built; "Registrar desacuerdo" is built.
+
+**Site changes:** the home no longer says "pocos grupos" (it overstated live use); new `/actividad` dashboard with hand-entered, labeled totals; the footer links Actividad and the repo docs; `/privacidad` adds "all group records are deleted when the pilot ends" (photos included).
+
+**Transfer (packet §6):** the six-role process ran once for a fonda (single buyer). The claim check caught "las pipas le entregan hasta 25% menos" (FAIL, deleted). It ran in one conversation instead of six chats, for time.

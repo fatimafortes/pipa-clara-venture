@@ -26,10 +26,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">{children}</main>
         <footer className="space-y-3 border-t border-line px-4 py-6 text-center text-sm text-muted">
           <p>Pipa Clara no vende pipas ni califica piperos. Solo mide cantidad, no calidad del agua.</p>
-          <p>
+          <p className="flex flex-wrap justify-center gap-x-6">
             <Link href="/privacidad" className="inline-block py-2 font-semibold text-teal underline">
               Privacidad
             </Link>
+            <Link href="/actividad" className="inline-block py-2 font-semibold text-teal underline">
+              Actividad
+            </Link>
+            <a
+              href="https://github.com/fatimafortes/pipa-clara-venture/tree/main/docs"
+              className="inline-block py-2 font-semibold text-teal underline"
+            >
+              Docs y bitácora
+            </a>
           </p>
         </footer>
       </body>

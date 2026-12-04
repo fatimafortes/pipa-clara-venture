@@ -83,8 +83,8 @@ export default function HomePage() {
         <div className="space-y-1">
           <h2 className="text-2xl font-bold">¿Organizas la pipa de tu vecindad o edificio?</h2>
           <p className="text-lg">
-            Estamos probando Pipa Clara con pocos grupos, para poder acompañar a cada uno. Déjanos tu contacto y
-            te escribimos.
+            Algunos grupos ya anotaron en Pipa Clara pipas que recibieron antes. Ahora buscamos las primeras pipas
+            registradas en vivo, para acompañar a cada grupo. Déjanos tu contacto y te escribimos.
           </p>
         </div>
         <OptInForm />
