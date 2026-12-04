@@ -42,6 +42,7 @@ Ten distinct real external users is the target. Counts as of 2026-12-04:
 ## 3. One user journey (the walkthrough)
 
 The encargada, with synthetic data (Week 16 check 9.2, 12 invented households):
+
 1. Opens a collection: MXN 1,800 + MXN 10 Pipa Clara, split in equal shares.
 2. Marks 11 of 12 shares as received. The group message says "11 de 12", never who.
 3. The water is running out: "Pedir de todos modos" → "Tú pones lo que falta: $151. Te debe 1 casa. Solo tú ves quién."
@@ -49,6 +50,14 @@ The encargada, with synthetic data (Week 16 check 9.2, 12 invented households):
 5. Verdict with its margin. "Registrar desacuerdo" saves anyone's version (the pipero's included) next to it.
 6. Marks the missing household as paid when it pays her → "12 de 12".
 7. Sends the WhatsApp summary: liters, verdict, what each household pays, how many paid.
+
+**Built screens, not a mockup** (synthetic data, Week 16 check 9.2). No new screens this week, so the real app replaces the mockup:
+
+![Step 3: "Pedir de todos modos" confirmation. The group text at the bottom is the Week 16 bug that was fixed later (`bab9e92`).](content/evidence/w16-f1-2-confirm.png){width=85%}
+
+![Step 5: the verdict with its margin.](content/evidence/w16-f1-5-pipa-verdict.png){width=85%}
+
+![Step 6: "Te deben", visible only to the encargada.](content/evidence/w16-f1-7-te-deben.png){width=85%}
 
 ## 4. Decisions I changed or defended this week
 
@@ -78,6 +87,7 @@ From the Week 17 Adversary session (full conversation attached to Brain):
 **How it ran:** the same six roles as Week 15 (Research → Writing → Visual → Claim check → Style review → Revision), but in one conversation with Claude on 2026-12-04, not six separate chats. That's a change I made for time, and it weakens the independence between roles.
 
 **01 · Research (findings):**
+
 1. The fonda said measuring would help him know how much water he has and check what's delivered. A, n=1.
 2. He once saw his cistern about 25% low, judging by eye. A, n=1. *May NOT* be stated as an average or as "piperos deliver less".
 3. He agreed to MXN 20 per pipa as a test price and hasn't paid. A, n=1.
@@ -89,6 +99,7 @@ From the Week 17 Adversary session (full conversation attached to Brain):
 **03 · Visual:** a screenshot of the `/demo` measuring step and verdict with "DATOS DE EJEMPLO" visible. Cut the collection list: a business doesn't split.
 
 **04 · Claim check:**
+
 - "Las pipas le entregan hasta 25% menos": **FAIL**. It's on the NEVER list and turns one estimate by eye into a general claim against piperos. Delete it.
 - "mide... con el pipero presente... registro con foto y hora": PASS, built.
 - "$20 por pipa, precio de prueba": PASS, decided.
